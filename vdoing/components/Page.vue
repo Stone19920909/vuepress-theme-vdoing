@@ -29,7 +29,7 @@
         </div>
         <slot name="bottom" v-if="isShowSlotB" />
         <PageEdit />
-
+        <PageExport />
         <PageNav v-bind="{ sidebarItems }" />
       </div>
 
@@ -45,6 +45,7 @@
 <script>
 import PageEdit from '@theme/components/PageEdit.vue'
 import PageNav from '@theme/components/PageNav.vue'
+import PageExport from '@theme/components/PageExport.vue'
 import ArticleInfo from './ArticleInfo.vue'
 import Catalogue from './Catalogue.vue'
 import UpdateArticle from './UpdateArticle.vue'
@@ -60,7 +61,7 @@ export default {
     }
   },
   props: ['sidebarItems'],
-  components: { PageEdit, PageNav, ArticleInfo, Catalogue, UpdateArticle, RightMenu },
+  components: { PageEdit, PageNav, PageExport, ArticleInfo, Catalogue, UpdateArticle, RightMenu },
   created() {
     this.updateBarConfig = this.$themeConfig.updateBar
   },

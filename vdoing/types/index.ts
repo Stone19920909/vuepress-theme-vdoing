@@ -175,6 +175,28 @@ export interface VdoingThemeConfig extends NoSidebar4DefaultThemeConfig {
   }
 
   /**
+   * 内容导出功能配置
+   * @default { pdf: true, epub: false, markdown: false }
+   */
+  export?: boolean | {
+    /**
+     * 是否启用 PDF 导出功能
+     * @default true
+     */
+    pdf?: boolean,
+    /**
+     * 是否启用 EPUB 导出功能 (开发中)
+     * @default false
+     */
+    epub?: boolean,
+    /**
+     * 是否启用 Markdown 导出功能
+     * @default false
+     */
+    markdown?: boolean,
+  }
+
+  /**
    * 兼容其他未列举配置项
    */
   [key: string]: any;
