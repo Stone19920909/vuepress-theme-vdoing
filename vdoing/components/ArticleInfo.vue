@@ -58,13 +58,17 @@
             >{{ item + ' ' }}</router-link
           >
         </div>
+        <ReadingStats />
       </div>
     </div>
   </div>
 </template>
 
 <script>
+import ReadingStats from './ReadingStats.vue'
+
 export default {
+  components: { ReadingStats },
   data() {
     return {
       date: '',

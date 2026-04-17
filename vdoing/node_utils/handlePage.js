@@ -44,6 +44,14 @@ title: 归档
 permalink: /archives/
 article: false
 ---`
+  } else if (page.indexOf('readingReport') > -1) {
+    content = `---
+readingReportPage: true
+title: 阅读统计
+permalink: /reading-stats/
+article: false
+sidebar: false
+---`
   }
 
   if (content) {

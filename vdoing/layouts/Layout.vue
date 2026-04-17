@@ -47,6 +47,9 @@
     <!-- 归档页 -->
     <ArchivesPage v-else-if="$page.frontmatter.archivesPage" />
 
+    <!-- 阅读统计报告页 -->
+    <ReadingReport v-else-if="$page.frontmatter.readingReportPage" />
+
     <!-- 文章页或其他页 -->
     <Page v-else :sidebar-items="sidebarItems">
       <template #top v-if="pageSlotTop">
@@ -102,6 +105,7 @@ import Page from '@theme/components/Page.vue'
 import CategoriesPage from '@theme/components/CategoriesPage.vue'
 import TagsPage from '@theme/components/TagsPage.vue'
 import ArchivesPage from '@theme/components/ArchivesPage.vue'
+import ReadingReport from '@theme/components/ReadingReport.vue'
 import Sidebar from '@theme/components/Sidebar.vue'
 import Buttons from '@theme/components/Buttons.vue'
 import Footer from '@theme/components/Footer'
@@ -114,7 +118,7 @@ const MOBILE_DESKTOP_BREAKPOINT = 719 // refer to config.styl
 const NAVBAR_HEIGHT = 58 // 导航栏高度
 
 export default {
-  components: { Home, Navbar, Page, CategoriesPage, TagsPage, ArchivesPage, Sidebar, Footer, Buttons, BodyBgImg },
+  components: { Home, Navbar, Page, CategoriesPage, TagsPage, ArchivesPage, ReadingReport, Sidebar, Footer, Buttons, BodyBgImg },
 
   data() {
     return {
