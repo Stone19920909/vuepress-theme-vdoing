@@ -312,7 +312,52 @@ th, td
 
 // 打印时的样式
 @media print
-  .navbar,.sidebar,.buttons
+  .navbar,.sidebar,.buttons,.right-menu-wrapper,.page-edit,.articleInfo-wrap,.page-nav,.update-article-wrap
     display: none
+  .theme-container.only-sidebarItem
+    .sidebar, .sidebar-button
+      display: none
   .page
     padding-top: 0 !important
+    padding-left: 0 !important
+    padding-right: 0 !important
+  .theme-vdoing-wrapper
+    background-image: none !important
+    box-shadow: none !important
+    background-color: #fff !important
+  .theme-vdoing-content
+    background: #fff !important
+    color: #333 !important
+  .theme-container
+    background-color: #fff !important
+  .content-wrapper
+    h1
+      display: block !important
+      font-size: 2rem
+      margin-top: 0
+      margin-bottom: 1rem
+      padding-top: 0
+      padding-bottom: 0.5rem
+      border-bottom: 2px solid #333
+  a
+    color: #333 !important
+    text-decoration: none
+  pre, code
+    background-color: #f5f5f5 !important
+    color: #333 !important
+  blockquote
+    border-left-color: #999 !important
+    opacity: 1 !important
+  table
+    border-color: #999 !important
+    th, td
+      border-color: #999 !important
+  @page
+    margin: 2cm
+  .footer
+    display: none
+  .custom-html-window
+    display: none
+  .theme-vdoing-wrapper
+    .placeholder
+      display: none
