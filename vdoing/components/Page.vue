@@ -38,6 +38,11 @@
         :moreArticle="updateBarConfig && updateBarConfig.moreArticle"
         v-if="isShowUpdateBar"
       />
+      
+      <Recommendation
+        :length="5"
+        :showHistory="true"
+      />
     </main>
   </div>
 </template>
@@ -49,6 +54,7 @@ import ArticleInfo from './ArticleInfo.vue'
 import Catalogue from './Catalogue.vue'
 import UpdateArticle from './UpdateArticle.vue'
 import RightMenu from './RightMenu.vue'
+import Recommendation from './Recommendation.vue'
 
 import TitleBadgeMixin from '../mixins/titleBadge'
 
@@ -60,7 +66,7 @@ export default {
     }
   },
   props: ['sidebarItems'],
-  components: { PageEdit, PageNav, ArticleInfo, Catalogue, UpdateArticle, RightMenu },
+  components: { PageEdit, PageNav, ArticleInfo, Catalogue, UpdateArticle, RightMenu, Recommendation },
   created() {
     this.updateBarConfig = this.$themeConfig.updateBar
   },

@@ -175,6 +175,17 @@ export interface VdoingThemeConfig extends NoSidebar4DefaultThemeConfig {
   }
 
   /**
+   * 个性化内容推荐配置
+   * @default true
+   */
+  recommendation?: boolean | {
+    enabled?: boolean,
+    showHistory?: boolean,
+    recommendationCount?: number,
+    historyCount?: number
+  };
+
+  /**
    * 兼容其他未列举配置项
    */
   [key: string]: any;
