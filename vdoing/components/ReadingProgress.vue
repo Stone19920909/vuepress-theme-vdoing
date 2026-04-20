@@ -26,7 +26,10 @@ export default {
     return {
       progress: 0,
       readingTime: 0,
-      wordCount: 0
+      wordCount: 0,
+      isRestoring: false,
+      restoreTimer: null,
+      initTimer: null
     }
   },
   computed: {
@@ -50,34 +53,69 @@ export default {
       return `约 ${hours} 小时 ${minutes} 分钟`
     },
     showReadingTime() {
-      return this.$frontmatter.article !== false && !this.$frontmatter.home
+      const frontmatter = this.$frontmatter || {}
+      const pageFrontmatter = (this.$page && this.$page.frontmatter) || {}
+      const isHome = frontmatter.home || pageFrontmatter.home
+      return !isHome
     },
     storageKey() {
-      return STORAGE_KEY_PREFIX + this.$route.path
+      const path = this.$route.path
+      return STORAGE_KEY_PREFIX + path
     }
   },
   watch: {
     '$route.path'() {
-      this.restoreProgress()
-      this.calculateReadingTime()
+      this.progress = 0
+      this.readingTime = 0
+      this.wordCount = 0
+      if (this.restoreTimer) {
+        clearTimeout(this.restoreTimer)
+      }
+      if (this.initTimer) {
+        clearTimeout(this.initTimer)
+      }
+      this.$nextTick(() => {
+        this.delayedInit()
+      })
     }
   },
   created() {
-    this.calculateReadingTime()
   },
   mounted() {
-    this.restoreProgress()
-    this.handleScroll()
+    this.delayedInit()
     window.addEventListener('scroll', this.handleScroll, { passive: true })
     window.addEventListener('resize', this.handleScroll, { passive: true })
   },
   beforeDestroy() {
     window.removeEventListener('scroll', this.handleScroll)
     window.removeEventListener('resize', this.handleScroll)
+    if (this.restoreTimer) {
+      clearTimeout(this.restoreTimer)
+    }
+    if (this.initTimer) {
+      clearTimeout(this.initTimer)
+    }
     this.saveProgress()
   },
   methods: {
+    delayedInit() {
+      this.initTimer = setTimeout(() => {
+        this.calculateReadingTime()
+      }, 100)
+      this.initTimer = setTimeout(() => {
+        this.calculateReadingTime()
+        this.restoreProgressWithDelay()
+      }, 500)
+      this.initTimer = setTimeout(() => {
+        this.calculateReadingTime()
+        if (this.readingTime === 0) {
+          this.calculateReadingTime()
+        }
+      }, 1000)
+    },
     handleScroll() {
+      if (this.isRestoring) return
+
       const scrollTop = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0
       const docHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight
 
@@ -100,13 +138,25 @@ export default {
         storage.remove(this.storageKey)
       }
     },
-    restoreProgress() {
+    restoreProgressWithDelay() {
       const saved = storage.get(this.storageKey)
-      if (saved && saved.progress > 0 && saved.progress < 100) {
+      if (saved && saved.progress > 0 && saved.progress < 100 && saved.scrollTop > 0) {
         const now = Date.now()
         const expireTime = 7 * 24 * 60 * 60 * 1000
         if (now - saved.timestamp < expireTime) {
           this.progress = saved.progress
+          this.isRestoring = true
+          
+          if (window.location.hash) {
+            history.replaceState(null, '', window.location.pathname + window.location.search)
+          }
+          
+          this.restoreTimer = setTimeout(() => {
+            window.scrollTo(0, saved.scrollTop)
+            setTimeout(() => {
+              this.isRestoring = false
+            }, 300)
+          }, 200)
         } else {
           storage.remove(this.storageKey)
         }
@@ -115,13 +165,38 @@ export default {
       }
     },
     calculateReadingTime() {
-      const pageContent = this.$page._content || this.$page.content || ''
+      let pageContent = ''
+
+      const contentElements = document.querySelectorAll('.theme-vdoing-content')
+      if (contentElements.length > 0) {
+        for (let i = 0; i < contentElements.length; i++) {
+          const el = contentElements[i]
+          const text = el.innerText || el.textContent || ''
+          if (text.length > pageContent.length) {
+            pageContent = text
+          }
+        }
+      }
+
+      if (!pageContent) {
+        const mainEl = document.querySelector('.page .theme-vdoing-wrapper')
+        if (mainEl) {
+          pageContent = mainEl.innerText || mainEl.textContent || ''
+        }
+      }
+
+      if (!pageContent) {
+        pageContent = this.$page._content || this.$page.content || ''
+      }
+
       this.wordCount = this.countWords(pageContent)
 
       const hasChinese = /[\u4e00-\u9fa5]/.test(pageContent)
       const readingSpeed = hasChinese ? AVERAGE_READING_SPEED_CN : AVERAGE_READING_SPEED_EN
 
-      this.readingTime = Math.ceil(this.wordCount / readingSpeed)
+      if (this.wordCount > 0) {
+        this.readingTime = Math.ceil(this.wordCount / readingSpeed)
+      }
     },
     countWords(text) {
       if (!text) return 0
