@@ -44,6 +44,14 @@ title: 归档
 permalink: /archives/
 article: false
 ---`
+  } else if (page.indexOf('statistics') > -1) {
+    content = `---
+statisticsPage: true
+title: 统计
+permalink: /statistics/
+article: false
+sidebar: false
+---`
   }
 
   if (content) {
