@@ -41,15 +41,38 @@
         </ul>
       </transition>
     </div>
+    <div
+      title="心情主题"
+      class="button blur mood-theme-but iconfont icon-xinqing"
+      @mouseenter="showMoodBox = true"
+      @mouseleave="showMoodBox = false"
+      @click="showMoodBox = true"
+    >
+      <transition name="mode">
+        <div
+          class="mood-select-box"
+          v-show="showMoodBox"
+          @click.stop
+          @touchstart.stop
+        >
+          <MoodThemeSelector
+            @mood-change="handleMoodChange"
+            @bg-change="handleBgChange"
+          />
+        </div>
+      </transition>
+    </div>
   </div>
 </template>
 
 <script>
 import debounce from 'lodash.debounce'
-import storage from 'good-storage' // 本地存储
-const MOBILE_DESKTOP_BREAKPOINT = 719 // refer to config.styl
+import storage from 'good-storage'
+import MoodThemeSelector from './MoodThemeSelector.vue'
+const MOBILE_DESKTOP_BREAKPOINT = 719
 
 export default {
+  components: { MoodThemeSelector },
   data () {
     return {
       threshold: 100,
@@ -58,6 +81,7 @@ export default {
       commentTop: null,
       currentMode: '',
       showModeBox: false,
+      showMoodBox: false,
       modeList: [
         {
           name: '跟随系统',
@@ -137,6 +161,12 @@ export default {
     toggleMode (key) {
       this.currentMode = key
       this.$emit('toggle-theme-mode', key)
+    },
+    handleMoodChange(moodKey) {
+      this.$emit('mood-change', moodKey)
+    },
+    handleBgChange(bgConfig) {
+      this.$emit('bg-change', bgConfig)
     },
     getScrollTop () {
       return window.pageYOffset
@@ -251,6 +281,17 @@ export default {
         &.active
           background-color rgba(150, 150, 150, 0.2)
           color $accentColor
+
+    .mood-select-box
+      position absolute
+      bottom 0rem
+      right 1.5rem
+      background var(--mainBg)
+      border 1px solid var(--borderColor)
+      width 280px
+      border-radius 6px
+      box-shadow 0 2px 10px rgba(0, 0, 0, 0.15)
+      z-index 1000
 .mode-enter-active, .mode-leave-active
   transition all 0.3s
 .mode-enter, .mode-leave-to

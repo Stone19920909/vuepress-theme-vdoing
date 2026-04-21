@@ -67,9 +67,19 @@
 
     <Footer />
 
-    <Buttons ref="buttons" @toggle-theme-mode="toggleThemeMode" />
+    <Buttons 
+      ref="buttons" 
+      @toggle-theme-mode="toggleThemeMode"
+      @mood-change="handleMoodChange"
+      @bg-change="handleBgChange"
+    />
 
-    <BodyBgImg v-if="$themeConfig.bodyBgImg" />
+    <BodyBgImg 
+      v-if="showBodyBgImg" 
+      :customBgImg="customBgImg"
+      :customOpacity="customBgOpacity"
+      ref="bodyBgImg"
+    />
 
     <!-- 自定义html插入左右下角的小窗口 -->
     <div
@@ -122,11 +132,18 @@ export default {
       isSidebarOpen: true,
       showSidebar: false,
       themeMode: 'auto',
+      moodTheme: 'default',
+      useMoodTheme: false,
+      customBgImg: null,
+      customBgOpacity: 0.5,
       showWindowLB: true,
       showWindowRB: true
     }
   },
   computed: {
+    showBodyBgImg() {
+      return this.$themeConfig.bodyBgImg || this.customBgImg
+    },
     sidebarSlotTop() {
       return this.getHtmlStr('sidebarT')
     },
@@ -215,15 +232,19 @@ export default {
   },
   beforeMount() {
     this.isSidebarOpenOfclientWidth()
-    const mode = storage.get('mode') // 不放在created是因为vuepress不能在created访问浏览器api，如window
+    const mode = storage.get('mode')
     const { defaultMode } = this.$themeConfig
 
-    if (defaultMode && defaultMode !== 'auto' && !mode ) {
-      this.themeMode = defaultMode
-    } else if(!mode || mode === 'auto' || defaultMode === 'auto') { // 当未切换过模式，或模式处于'跟随系统'时
-      this._autoMode()
-    } else {
-      this.themeMode = mode
+    this.loadMoodConfig()
+
+    if (!this.useMoodTheme) {
+      if (defaultMode && defaultMode !== 'auto' && !mode ) {
+        this.themeMode = defaultMode
+      } else if(!mode || mode === 'auto' || defaultMode === 'auto') {
+        this._autoMode()
+      } else {
+        this.themeMode = mode
+      }
     }
     this.setBodyClass()
 
@@ -274,6 +295,12 @@ export default {
     },
     themeMode() {
       this.setBodyClass()
+    },
+    moodTheme() {
+      this.setBodyClass()
+    },
+    useMoodTheme() {
+      this.setBodyClass()
     }
   },
   methods: {
@@ -283,8 +310,49 @@ export default {
     },
     setBodyClass() {
       let { pageStyle = 'card', bodyBgImg } = this.$themeConfig
-      if (pageStyle !== 'card' && pageStyle !== 'line' || bodyBgImg) { pageStyle = 'card' }
-      document.body.className = `theme-mode-${this.themeMode} theme-style-${pageStyle}`
+      if (pageStyle !== 'card' && pageStyle !== 'line' || bodyBgImg || this.customBgImg) { pageStyle = 'card' }
+      
+      let themeClass = ''
+      if (this.useMoodTheme && this.moodTheme !== 'default') {
+        themeClass = `theme-mood-${this.moodTheme}`
+      } else {
+        themeClass = `theme-mode-${this.themeMode}`
+      }
+      
+      document.body.className = `${themeClass} theme-style-${pageStyle}`
+    },
+    loadMoodConfig() {
+      const savedMood = storage.get('mood-theme')
+      const savedUseCustomBg = storage.get('use-custom-bg')
+      const savedCustomBg = storage.get('custom-bg-image')
+      const savedBgOpacity = storage.get('bg-opacity')
+
+      if (savedMood && savedMood !== 'default') {
+        this.moodTheme = savedMood
+        this.useMoodTheme = true
+      }
+      if (savedUseCustomBg && savedCustomBg) {
+        this.customBgImg = savedCustomBg
+        this.customBgOpacity = savedBgOpacity !== undefined ? savedBgOpacity : 0.5
+      }
+    },
+    handleMoodChange(moodKey) {
+      this.moodTheme = moodKey
+      if (moodKey === 'default') {
+        this.useMoodTheme = false
+      } else {
+        this.useMoodTheme = true
+      }
+      storage.set('mood-theme', moodKey)
+    },
+    handleBgChange(bgConfig) {
+      if (bgConfig && bgConfig.bgImg) {
+        this.customBgImg = bgConfig.bgImg
+        this.customBgOpacity = bgConfig.opacity
+      } else {
+        this.customBgImg = null
+        this.customBgOpacity = 0.5
+      }
     },
     getScrollTop() {
       return window.pageYOffset
