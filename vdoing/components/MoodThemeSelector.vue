@@ -21,33 +21,55 @@
       <div class="section-header">
         <span class="section-title">自定义背景</span>
       </div>
-      <div class="custom-bg-content">
+      <div class="upload-section">
         <label class="upload-btn">
-          <span class="iconfont icon-tupian"></span>
-          <span>上传背景图</span>
-          <input type="file" accept="image/*" @change="handleFileUpload" ref="fileInput" />
+          <span class="iconfont icon-wenjianjia"></span>
+          <span>上传新背景</span>
+          <input type="file" accept="image/*" @change="handleFileUpload" ref="fileInput" multiple />
         </label>
-        <div class="bg-preview-wrapper" v-if="customBgImg">
-          <div class="bg-preview" :style="{ backgroundImage: `url(${customBgImg})` }"></div>
-          <div class="bg-actions">
-            <span class="use-bg-btn" @click="useCustomBg">使用此背景</span>
-            <span class="clear-bg-btn" @click="clearCustomBg">清除</span>
+      </div>
+      <div class="bg-gallery-section" v-if="bgGallery.length > 0">
+        <div class="gallery-header">
+          <span class="gallery-title">我的背景图 ({{ bgGallery.length }})</span>
+        </div>
+        <div class="bg-gallery">
+          <div
+            v-for="(bg, index) in bgGallery"
+            :key="index"
+            class="bg-gallery-item"
+            :class="{ active: activeBgIndex === index }"
+            @click="selectBg(index)"
+          >
+            <div class="bg-thumbnail" :style="{ backgroundImage: `url(${bg})` }"></div>
+            <div class="bg-overlay" v-if="activeBgIndex === index">
+              <span class="using-tag">使用中</span>
+            </div>
+            <div class="bg-delete-btn" @click.stop="deleteBg(index)">
+              <span class="delete-icon">×</span>
+            </div>
           </div>
         </div>
       </div>
-      <div class="bg-opacity-control" v-if="isCustomBgActive">
-        <span class="opacity-label">透明度: {{ Math.round(opacity * 100) }}%</span>
-        <input 
-          type="range" 
-          min="0" 
-          max="1" 
-          step="0.1" 
-          v-model="opacity" 
-          class="opacity-slider"
-        />
-      </div>
-      <div class="reset-bg-btn" v-if="isCustomBgActive" @click="resetToDefaultBg">
-        恢复默认背景
+      <div class="bg-controls-section" v-if="isCustomBgActive">
+        <div class="opacity-control">
+          <span class="control-label">透明度</span>
+          <div class="slider-wrapper">
+            <input 
+              type="range" 
+              min="0" 
+              max="1" 
+              step="0.05" 
+              v-model="opacity" 
+              class="opacity-slider"
+            />
+            <span class="opacity-value">{{ Math.round(opacity * 100) }}%</span>
+          </div>
+        </div>
+        <div class="action-buttons">
+          <span class="reset-btn" @click="resetToDefaultBg">
+            恢复默认背景
+          </span>
+        </div>
       </div>
     </div>
   </div>
@@ -58,7 +80,8 @@ import storage from 'good-storage'
 
 const STORAGE_KEYS = {
   MOOD: 'mood-theme',
-  CUSTOM_BG: 'custom-bg-image',
+  BG_GALLERY: 'bg-gallery',
+  ACTIVE_BG_INDEX: 'active-bg-index',
   BG_OPACITY: 'bg-opacity',
   USE_CUSTOM_BG: 'use-custom-bg'
 }
@@ -68,7 +91,8 @@ export default {
   data() {
     return {
       currentMood: '',
-      customBgImg: '',
+      bgGallery: [],
+      activeBgIndex: -1,
       opacity: 0.5,
       isCustomBgActive: false,
       moodList: [
@@ -87,20 +111,24 @@ export default {
   methods: {
     loadFromStorage() {
       const savedMood = storage.get(STORAGE_KEYS.MOOD)
-      const savedBgImg = storage.get(STORAGE_KEYS.CUSTOM_BG)
+      const savedGallery = storage.get(STORAGE_KEYS.BG_GALLERY)
+      const savedActiveIndex = storage.get(STORAGE_KEYS.ACTIVE_BG_INDEX)
       const savedOpacity = storage.get(STORAGE_KEYS.BG_OPACITY)
       const useCustomBg = storage.get(STORAGE_KEYS.USE_CUSTOM_BG)
 
       if (savedMood) {
         this.currentMood = savedMood
       }
-      if (savedBgImg) {
-        this.customBgImg = savedBgImg
+      if (savedGallery && Array.isArray(savedGallery)) {
+        this.bgGallery = savedGallery
+      }
+      if (savedActiveIndex !== undefined) {
+        this.activeBgIndex = savedActiveIndex
       }
       if (savedOpacity !== undefined) {
         this.opacity = savedOpacity
       }
-      if (useCustomBg) {
+      if (useCustomBg && this.activeBgIndex >= 0 && this.activeBgIndex < this.bgGallery.length) {
         this.isCustomBgActive = true
       }
     },
@@ -110,44 +138,86 @@ export default {
       this.$emit('mood-change', key)
     },
     handleFileUpload(event) {
-      const file = event.target.files[0]
-      if (!file) return
+      const files = event.target.files
+      if (!files || files.length === 0) return
 
-      if (!file.type.startsWith('image/')) {
+      const processFiles = Array.from(files).filter(file => file.type.startsWith('image/'))
+      
+      if (processFiles.length === 0) {
         alert('请选择图片文件')
         return
       }
 
-      const reader = new FileReader()
-      reader.onload = (e) => {
-        this.customBgImg = e.target.result
-        storage.set(STORAGE_KEYS.CUSTOM_BG, this.customBgImg)
-      }
-      reader.readAsDataURL(file)
+      let loadedCount = 0
+      const newImages = []
+
+      processFiles.forEach((file, index) => {
+        const reader = new FileReader()
+        reader.onload = (e) => {
+          newImages[index] = e.target.result
+          loadedCount++
+          
+          if (loadedCount === processFiles.length) {
+            this.bgGallery = [...this.bgGallery, ...newImages.filter(img => img)]
+            storage.set(STORAGE_KEYS.BG_GALLERY, this.bgGallery)
+            
+            if (!this.isCustomBgActive || this.activeBgIndex === -1) {
+              this.activeBgIndex = this.bgGallery.length - processFiles.length
+              this.useSelectedBg()
+            }
+          }
+        }
+        reader.readAsDataURL(file)
+      })
       
       this.$refs.fileInput.value = ''
     },
-    useCustomBg() {
-      if (!this.customBgImg) return
+    selectBg(index) {
+      if (index < 0 || index >= this.bgGallery.length) return
+      this.activeBgIndex = index
+      this.useSelectedBg()
+    },
+    useSelectedBg() {
+      if (this.activeBgIndex < 0 || this.activeBgIndex >= this.bgGallery.length) return
+      
       this.isCustomBgActive = true
+      storage.set(STORAGE_KEYS.ACTIVE_BG_INDEX, this.activeBgIndex)
       storage.set(STORAGE_KEYS.USE_CUSTOM_BG, true)
       this.emitBgChange()
     },
-    clearCustomBg() {
-      this.customBgImg = ''
-      this.isCustomBgActive = false
-      storage.remove(STORAGE_KEYS.CUSTOM_BG)
-      storage.set(STORAGE_KEYS.USE_CUSTOM_BG, false)
-      this.emitBgChange()
+    deleteBg(index) {
+      if (index < 0 || index >= this.bgGallery.length) return
+      
+      this.bgGallery.splice(index, 1)
+      storage.set(STORAGE_KEYS.BG_GALLERY, this.bgGallery)
+      
+      if (this.activeBgIndex === index) {
+        if (this.bgGallery.length > 0) {
+          this.activeBgIndex = Math.min(index, this.bgGallery.length - 1)
+          storage.set(STORAGE_KEYS.ACTIVE_BG_INDEX, this.activeBgIndex)
+          this.emitBgChange()
+        } else {
+          this.resetToDefaultBg()
+        }
+      } else if (this.activeBgIndex > index) {
+        this.activeBgIndex--
+        storage.set(STORAGE_KEYS.ACTIVE_BG_INDEX, this.activeBgIndex)
+      }
     },
     resetToDefaultBg() {
       this.isCustomBgActive = false
+      this.activeBgIndex = -1
       storage.set(STORAGE_KEYS.USE_CUSTOM_BG, false)
+      storage.set(STORAGE_KEYS.ACTIVE_BG_INDEX, -1)
       this.emitBgChange()
     },
     emitBgChange() {
+      const bgImg = this.isCustomBgActive && this.activeBgIndex >= 0 && this.activeBgIndex < this.bgGallery.length
+        ? this.bgGallery[this.activeBgIndex]
+        : null
+      
       this.$emit('bg-change', {
-        bgImg: this.isCustomBgActive ? this.customBgImg : null,
+        bgImg: bgImg,
         opacity: this.opacity
       })
     }
@@ -169,6 +239,18 @@ export default {
   border-radius 6px
   padding 12px
   font-size 14px
+  max-height 480px
+  overflow-y auto
+
+  &::-webkit-scrollbar
+    width 4px
+
+  &::-webkit-scrollbar-track
+    background transparent
+
+  &::-webkit-scrollbar-thumb
+    background rgba(0,0,0,0.2)
+    border-radius 2px
 
 .mood-header
   margin-bottom 10px
@@ -231,8 +313,8 @@ export default {
   font-weight 500
   color var(--textColor)
 
-.custom-bg-content
-  margin-bottom 10px
+.upload-section
+  margin-bottom 12px
 
 .upload-btn
   display flex
@@ -255,69 +337,144 @@ export default {
   input
     display none
 
-.bg-preview-wrapper
-  margin-top 10px
-  display flex
-  gap 10px
-  align-items center
+.bg-gallery-section
+  margin-bottom 12px
 
-.bg-preview
-  width 60px
-  height 40px
+.gallery-header
+  margin-bottom 8px
+
+.gallery-title
+  font-size 12px
+  color var(--textColor)
+  opacity 0.8
+
+.bg-gallery
+  display grid
+  grid-template-columns repeat(4, 1fr)
+  gap 8px
+
+.bg-gallery-item
+  position relative
+  width 100%
+  aspect-ratio 16/10
   border-radius 4px
+  overflow hidden
+  cursor pointer
+  border 2px solid transparent
+  transition all 0.2s
+
+  &:hover
+    border-color var(--borderColor)
+
+  &.active
+    border-color $accentColor
+    box-shadow 0 0 0 1px $accentColor
+
+.bg-thumbnail
+  width 100%
+  height 100%
   background-size cover
   background-position center
-  border 1px solid var(--borderColor)
 
-.bg-actions
+.bg-overlay
+  position absolute
+  top 0
+  left 0
+  right 0
+  bottom 0
+  background rgba(0, 0, 0, 0.5)
   display flex
-  flex-direction column
-  gap 6px
-  font-size 12px
+  align-items center
+  justify-content center
 
-.use-bg-btn
-  padding 4px 10px
-  background rgba(17, 168, 205, 0.1)
-  border-radius 4px
+.using-tag
+  font-size 10px
+  color #fff
+  background $accentColor
+  padding 2px 6px
+  border-radius 3px
+  font-weight 500
+
+.bg-delete-btn
+  position absolute
+  top 2px
+  right 2px
+  width 18px
+  height 18px
+  background rgba(0, 0, 0, 0.6)
+  border-radius 50%
+  display flex
+  align-items center
+  justify-content center
   cursor pointer
-  color $accentColor
+  opacity 0
   transition all 0.2s
 
   &:hover
-    background rgba(17, 168, 205, 0.2)
+    background rgba(255, 68, 68, 0.9)
 
-.clear-bg-btn
-  padding 4px 10px
-  background rgba(0, 0, 0, 0.05)
-  border-radius 4px
-  cursor pointer
-  color var(--textColor)
-  opacity 0.7
-  transition all 0.2s
+.bg-gallery-item:hover .bg-delete-btn
+  opacity 1
 
-  &:hover
-    opacity 1
+.delete-icon
+  font-size 14px
+  color #fff
+  line-height 1
+  margin-top -1px
 
-.bg-opacity-control
-  margin-top 10px
+.bg-controls-section
   padding 10px
   background rgba(0, 0, 0, 0.03)
   border-radius 4px
 
-.opacity-label
+.opacity-control
+  margin-bottom 10px
+
+.control-label
   display block
   font-size 12px
   color var(--textColor)
-  margin-bottom 8px
+  margin-bottom 6px
+
+.slider-wrapper
+  display flex
+  align-items center
+  gap 10px
 
 .opacity-slider
-  width 100%
+  flex 1
+  height 6px
+  -webkit-appearance none
+  background var(--borderColor)
+  border-radius 3px
+  outline none
   cursor pointer
 
-.reset-bg-btn
-  margin-top 10px
-  padding 8px
-  text-align center
+  &::-webkit-slider-thumb
+    -webkit-appearance none
+    width 16px
+    height 16px
+    background $accentColor
+    border-radius 50%
+    cursor pointer
+    transition transform 0.1s
+
+    &:hover
+      transform scale(1.1)
+
+.opacity-value
+  min-width 36px
+  text-align right
+  font-size 12px
+  color var(--textColor)
+  font-weight 500
+
+.action-buttons
+  display flex
+  justify-content center
+
+.reset-btn
+  padding 6px 16px
   background rgba(0, 0, 0, 0.05)
   border-radius 4px
   cursor pointer

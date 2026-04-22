@@ -174,6 +174,7 @@ import Pagination from '@theme/components/Pagination'
 import BloggerBar from '@theme/components/BloggerBar'
 import CategoriesBar from '@theme/components/CategoriesBar'
 import TagsBar from '@theme/components/TagsBar'
+import storage from 'good-storage'
 
 const MOBILE_DESKTOP_BREAKPOINT = 720 // refer to config.styl
 
@@ -215,24 +216,24 @@ export default {
     },
     bannerBgStyle() {
       let bannerBg = this.homeData.bannerBg
-      if (!bannerBg || bannerBg === 'auto') { // 默认
-        if (this.$themeConfig.bodyBgImg) { // 当有bodyBgImg时，不显示背景
+      const hasAnyBgImg = this.$themeConfig.bodyBgImg || storage.get('use-custom-bg')
+      if (!bannerBg || bannerBg === 'auto') {
+        if (hasAnyBgImg) {
           return ''
-        } else { // 网格纹背景
-          return 'background: rgb(40,40,45) url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACMAAAAjCAYAAAAe2bNZAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAABOSURBVFhH7c6xCQAgDAVRR9A6E4hLu4uLiWJ7tSnuQcIvr2TRYsw3/zOGGEOMIcYQY4gxxBhiDDGGGEOMIcYQY4gxxBhiDLkx52W4Gn1tuslCtHJvL54AAAAASUVORK5CYII=)'
+        } else {
+          return 'background: var(--bodyBg);color: var(--textColor)'
         }
-      } else if (bannerBg === 'none') { // 无背景
-        if (this.$themeConfig.bodyBgImg) {
+      } else if (bannerBg === 'none') {
+        if (hasAnyBgImg) {
           return ''
         } else {
           return 'background: var(--mainBg);color: var(--textColor)'
         }
-      } else if (bannerBg.indexOf('background:') > -1) { // 自定义背景样式
+      } else if (bannerBg.indexOf('background:') > -1) {
         return bannerBg
-      } else if (bannerBg.indexOf('.') > -1) { // 大图
+      } else if (bannerBg.indexOf('.') > -1) {
         return `background: url(${this.$withBase(bannerBg)}) center center / cover no-repeat`
       }
-
     },
     actionLink() {
       return {

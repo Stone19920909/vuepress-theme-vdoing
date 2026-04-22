@@ -86,7 +86,7 @@ export default {
         // color $accentColor
       &:not(.active):hover
         color $accentColor
-        background #f8f8f8
+        background var(--customBlockBg)
         border-color $accentColor
         span
           opacity 0.8
@@ -112,6 +112,4 @@ export default {
         padding-left 0.8rem
         border-radius 1px
         border-color transparent
-.theme-mode-dark .categories-wrapper .categories a:not(.active):hover, .theme-mode-read .categories-wrapper .categories a:not(.active):hover
-  background var(--customBlockBg)
 </style>
