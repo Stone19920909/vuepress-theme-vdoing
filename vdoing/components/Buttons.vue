@@ -43,7 +43,7 @@
     </div>
     <div
       title="心情主题"
-      class="button blur mood-theme-but iconfont icon-xinqing"
+      class="button blur mood-theme-but iconfont icon-wenjianjia"
       @mouseenter="showMoodBox = true"
       @mouseleave="showMoodBox = false"
       @click="showMoodBox = true"
