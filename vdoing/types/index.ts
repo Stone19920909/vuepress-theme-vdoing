@@ -127,7 +127,14 @@ export interface VdoingThemeConfig extends NoSidebar4DefaultThemeConfig {
     avatar: string,
     name: string,
     slogan?: string,
+    bio?: string,
   }
+
+  /**
+   * 是否打开作者页面功能. Enable author page
+   * @default true
+   */
+  authorPage?: boolean;
 
   /**
    * 社交图标 (显示于博主信息栏和页脚栏)
