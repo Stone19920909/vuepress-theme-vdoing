@@ -17,8 +17,12 @@
   "license": "MIT",
   "devDependencies": {
     "dayjs": "^1.9.7",
+    "echarts": "^4.9.0",
     "inquirer": "^7.1.0",
     "json2yaml": "^1.1.0",
+    "vue": "^2.7.16",
+    "vue-server-renderer": "^2.7.16",
+    "vue-template-compiler": "^2.7.16",
     "vuepress": "1.9.9",
     "vuepress-plugin-baidu-autopush": "^1.0.1",
     "vuepress-plugin-baidu-tongji": "^1.0.1",

@@ -121,13 +121,20 @@ export interface VdoingThemeConfig extends NoSidebar4DefaultThemeConfig {
   author?: string | { name: string, link?: string }
 
   /**
-   * 博主信息 (显示在首页侧边栏)
+   * 博主信息 (显示在首页侧边栏和作者页面)
    */
   blogger?: {
     avatar: string,
     name: string,
     slogan?: string,
     bio?: string,
+    location?: string,
+    company?: string,
+    email?: string,
+    website?: string,
+    skills?: string[],
+    github?: string,
+    startTime?: string,
   }
 
   /**
