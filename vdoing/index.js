@@ -59,6 +59,13 @@ module.exports = (options, ctx) => {
     deletePage(sourceDir, 'archivesPage')
   }
 
+  // 作者页
+  if (themeConfig.authorPage !== false) {
+    createPage(sourceDir, 'authorPage')
+  } else {
+    deletePage(sourceDir, 'authorPage')
+  }
+
   // resolve algolia
   const isAlgoliaSearch = (
     themeConfig.algolia

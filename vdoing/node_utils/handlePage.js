@@ -44,6 +44,13 @@ title: 归档
 permalink: /archives/
 article: false
 ---`
+  } else if (page.indexOf('author') > -1) {
+    content = `---
+authorPage: true
+title: 关于作者
+permalink: /author/
+article: false
+---`
   }
 
   if (content) {
