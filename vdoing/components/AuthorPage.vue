@@ -608,21 +608,12 @@ export default {
     padding 0
     overflow hidden
     position relative
-    min-height 200px
-
-  .hero-background
-    position absolute
-    top 0
-    left 0
-    right 0
-    height 120px
     background linear-gradient(135deg, #667eea 0%, #764ba2 100%)
-    opacity 0.9
 
   .hero-content
     position relative
     z-index 1
-    padding 1.5rem
+    padding 2rem 1.5rem
     display flex
     align-items flex-end
     gap 1.5rem
@@ -630,19 +621,18 @@ export default {
       flex-direction column
       align-items center
       text-align center
-      padding-top 3rem
+      padding-top 2rem
+      padding-bottom 2rem
 
   .author-avatar-wrapper
     position relative
-    margin-top 40px
-    @media (max-width $MQMobile)
-      margin-top 20px
+    flex-shrink 0
 
   .author-avatar
     width 140px
     height 140px
     border-radius 50%
-    border 4px solid var(--mainBg)
+    border 4px solid rgba(255,255,255,0.3)
     overflow hidden
     box-shadow 0 8px 25px rgba(0,0,0,0.2)
     transition transform 0.3s ease
@@ -660,12 +650,12 @@ export default {
     width 20px
     height 20px
     background #43e97b
-    border 3px solid var(--mainBg)
+    border 3px solid rgba(255,255,255,0.9)
     border-radius 50%
 
   .author-info-main
     flex 1
-    padding-bottom 1rem
+    min-width 0
 
   .author-name-row
     display flex
@@ -682,9 +672,6 @@ export default {
     font-weight 700
     text-shadow 0 2px 4px rgba(0,0,0,0.2)
     border none
-    @media (max-width $MQMobile)
-      color var(--textColor)
-      text-shadow none
 
   .author-badge
     padding 0.3rem 0.8rem
@@ -694,28 +681,20 @@ export default {
     color #fff
     font-size 0.85rem
     font-weight 600
-    @media (max-width $MQMobile)
-      background $accentColor
-      color #fff
 
   .author-slogan
     font-size 1.1rem
     color rgba(255,255,255,0.9)
     margin 0.5rem 0
-    @media (max-width $MQMobile)
-      color $accentColor
 
   .slogan-icon
     margin-right 0.3rem
 
   .author-bio
     font-size 0.95rem
-    color rgba(255,255,255,0.8)
+    color rgba(255,255,255,0.85)
     margin 0.5rem 0 0 0
     line-height 1.6
-    @media (max-width $MQMobile)
-      color var(--textColor)
-      opacity 0.8
 
   .author-meta
     display flex
@@ -733,9 +712,6 @@ export default {
     color rgba(255,255,255,0.85)
     .iconfont
       font-size 1rem
-    @media (max-width $MQMobile)
-      color var(--textColor)
-      opacity 0.8
 
   .email-link
     color inherit
