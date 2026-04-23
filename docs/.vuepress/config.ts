@@ -171,12 +171,19 @@ export default defineConfig4CustomTheme<VdoingThemeConfig>({
       link: 'https://github.com/xugaoyi', // 可选的
     },
 
-    // 博主信息 (显示在首页侧边栏)
+    // 博主信息 (显示在首页侧边栏和作者页面)
     blogger: {
       avatar: 'https://jsd.cdn.zzko.cn/gh/xugaoyi/image_store/blog/20200103123203.jpg',
       name: 'Evan Xu',
       slogan: '前端界的小学生',
-      bio: '热爱前端开发，专注于 Vue、React 等前端技术的学习与实践。喜欢分享技术知识，维护着多个开源项目。',
+      bio: '热爱前端开发，专注于 Vue、React 等前端技术的学习与实践。喜欢分享技术知识，维护着多个开源项目。坚信技术改变世界，代码创造价值。',
+      location: '中国 · 广西',
+      company: '自由职业',
+      email: '894072666@qq.com',
+      website: 'https://xugaoyi.com',
+      github: 'https://github.com/xugaoyi',
+      skills: ['JavaScript', 'TypeScript', 'Vue', 'React', 'Node.js', 'CSS3', 'HTML5'],
+      startTime: '2019',
     },
 
     // 社交图标 (显示于博主信息栏和页脚栏。内置图标：https://doc.xugaoyi.com/pages/a20ce8/#social)
